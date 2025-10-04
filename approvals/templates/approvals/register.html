@@ -1,0 +1,28 @@
+{% extends 'approvals/base.html' %}
+
+{% block title %}Registrarse{% endblock %}
+
+{% block content %}
+<h1>Registrarse</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="mb-3">
+        <label for="id_username" class="form-label">Nombre de usuario</label>
+        {{ form.username }}
+    </div>
+    <div class="mb-3">
+        <label for="id_email" class="form-label">Correo electrónico</label>
+        {{ form.email }}
+    </div>
+    <div class="mb-3">
+        <label for="id_password1" class="form-label">Contraseña</label>
+        {{ form.password1 }}
+    </div>
+    <div class="mb-3">
+        <label for="id_password2" class="form-label">Confirmar contraseña</label>
+        {{ form.password2 }}
+    </div>
+    <button type="submit" class="btn btn-primary">Registrarse</button>
+</form>
+{% endblock %}

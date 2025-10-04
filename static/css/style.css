@@ -1,0 +1,8 @@
+/* Global styles for the approval system */
+#timeline {
+    border: 1px solid #dee2e6;
+    background-color: #f8f9fa;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    margin-bottom: 2rem;
+}

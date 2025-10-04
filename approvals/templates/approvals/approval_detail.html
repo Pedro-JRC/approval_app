@@ -1,0 +1,76 @@
+{% extends 'approvals/base.html' %}
+
+{% block title %}Detalle de Solicitud{% endblock %}
+
+{% block extra_css %}
+    <!-- TimelineJS / Vis Timeline styles -->
+    <link href="https://unpkg.com/vis-timeline@^7/dist/vis-timeline-graph2d.min.css" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+<h1>{{ approval.title }}</h1>
+<p class="text-muted">Creado por {{ approval.created_by.username }} el {{ approval.created_at|date:"d/m/Y H:i" }}</p>
+<p><strong>Estado actual:</strong> {{ approval.get_status_display }}</p>
+<p>{{ approval.description }}</p>
+
+{% if can_update %}
+<hr>
+<h2>Actualizar estado</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="mb-3">
+        <label for="id_status" class="form-label">Nuevo estado</label>
+        {{ form.status }}
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</form>
+{% endif %}
+
+<hr>
+<h2>Historial</h2>
+<ul class="list-group mb-3">
+    {% for entry in history_entries %}
+    <li class="list-group-item">
+        <strong>{{ entry.get_status_display }}</strong> por {{ entry.changed_by.username if entry.changed_by }} el {{ entry.changed_at|date:"d/m/Y H:i" }}
+    </li>
+    {% empty %}
+    <li class="list-group-item">Sin historial.</li>
+    {% endfor %}
+</ul>
+
+<h2>Línea de Tiempo</h2>
+<div id="timeline"></div>
+{% endblock %}
+
+{% block extra_js %}
+    <!-- Include the vis-timeline library from a CDN -->
+    <script src="https://unpkg.com/vis-timeline@^7/dist/umd/vis-timeline-graph2d.min.js"></script>
+    <script>
+        (function() {
+            // Data passed from the view
+            const events = {{ timeline_events|safe }};
+            const items = events.map(function(e) {
+                return {
+                    id: e.id,
+                    content: e.content + ' por ' + e.by,
+                    start: e.start
+                };
+            });
+            const container = document.getElementById('timeline');
+            if (container && events.length > 0) {
+                const dataset = new vis.DataSet(items);
+                const options = {
+                    margin: {item: 20},
+                    verticalScroll: true,
+                    horizontalScroll: true,
+                    maxHeight: '400px',
+                    stack: true,
+                    showCurrentTime: true,
+                    zoomMin: 1000 * 60 * 60 * 24, // one day
+                };
+                new vis.Timeline(container, dataset, options);
+            }
+        })();
+    </script>
+{% endblock %}
