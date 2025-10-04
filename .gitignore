@@ -12,6 +12,7 @@ db.sqlite3
 # Environments
 .env
 venv/
+.venv/
 .env.*
 
 # VS Code
